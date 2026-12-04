@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Specialization is Cheap</title>
+  <meta name="description" content="In the past, software had to be one size fits all because building it was expensive. Now that AI coding agents are making software cheap, it often makes more sense to build niche tools.">
+  <meta property="og:title" content="Specialization is Cheap">
+  <meta property="og:description" content="Building a custom GPU-accelerated IC layout viewer in a day with Gemini 4 Neon, from a 5-transistor OTA to a 15-million-shape Tiny Tapeout chip.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.jasonjacobs.net/specialization-is-cheap/">
+  <meta property="og:image" content="https://www.jasonjacobs.net/specialization-is-cheap/assets/ota_viewer.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-elevated: #171d2b;
+      --border: #232c3d;
+      --text: #e6ebf5;
+      --text-muted: #9aa6bc;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --gold: #f59e0b;
+      --max-prose: 720px;
+      --max-media: 980px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(96, 165, 250, 0.10), transparent 70%),
+        var(--bg);
+    }
+
+    main {
+      padding: 4.5rem 1.25rem 6rem;
+    }
+
+    header.article-header {
+      max-width: var(--max-prose);
+      margin: 0 auto 2.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 750;
+      color: #f8fafc;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    article {
+      max-width: var(--max-prose);
+      margin: 0 auto;
+    }
+
+    p {
+      margin: 0 0 1.4rem;
+      color: var(--text);
+    }
+
+    p.lead {
+      font-size: 1.12rem;
+      line-height: 1.68;
+      color: #f1f5f9;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.35);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    a:hover {
+      color: #93c5fd;
+      border-bottom-color: #93c5fd;
+    }
+
+    ul.feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0 2.25rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    ul.feature-list li {
+      position: relative;
+      padding: 0.95rem 1.15rem 0.95rem 2.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    ul.feature-list li::before {
+      content: "";
+      position: absolute;
+      left: 1rem;
+      top: 1.42rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.65);
+    }
+
+    figure.media {
+      margin: 2.4rem calc(50% - min(50vw - 1.25rem, var(--max-media) / 2));
+      padding: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    figure.media.narrow {
+      margin: 2.2rem 0;
+    }
+
+    figure.media img,
+    figure.media video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #06080d;
+    }
+
+    figure.media img {
+      cursor: zoom-in;
+    }
+
+    figure.media figcaption {
+      margin-top: 0.8rem;
+      padding: 0 0.25rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .demo-grid {
+      margin: 2.4rem calc(50% - min(50vw - 1.25rem, var(--max-media) / 2));
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .demo-card {
+      padding: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    .demo-card video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #06080d;
+    }
+
+    .demo-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 0.8rem;
+      padding: 0 0.25rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .demo-caption strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .chip-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1.75rem 0 2.25rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 3rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+    }
+
+    /* Lightbox for full-resolution image inspection */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(5, 7, 11, 0.92);
+      backdrop-filter: blur(6px);
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (max-width: 640px) {
+      html {
+        font-size: 16.5px;
+      }
+
+      main {
+        padding: 3rem 1rem 4.5rem;
+      }
+
+      figure.media,
+      .demo-grid {
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .demo-caption {
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="article-header">
+      <div class="eyebrow">IC Design &middot; Custom EDA Tooling</div>
+      <h1>Specialization is Cheap</h1>
+      <div class="meta">
+        <time datetime="2026-12-03">December 3, 2026</time>
+        <span>&middot;</span>
+        <span>IHP SG13G2 &middot; Rust + wgpu</span>
+      </div>
+    </header>
+
+    <article>
+      <p class="lead">
+        In the past, software had to be "one size fits all" because building it was expensive. Now that AI coding agents are making software cheap, it often makes more sense to build a handful of niche tools instead of wrestling with a Swiss Army knife.
+      </p>
+
+      <p>Here's my recent experience with that idea.</p>
+
+      <p>
+        I was curious if Gemini could generate a custom IC layout using KLayout. (Turns out, yes, it can.) It built a 5-transistor OTA, the "Hello, World!" of analog IC design. I trusted the result, but wanted to verify it myself, so I had the agent open it in KLayout.
+      </p>
+
+      <p>
+        It has been a while since I looked at custom layout, and I had never used KLayout before. Trying to mentally piece the circuit together through opaque stipples, hatch patterns, and a long flat list of layer-purpose pairs was rough.
+      </p>
+
+      <figure class="media">
+        <img src="assets/ota_klayout.png" alt="The 5T OTA that Gemini 4 Neon laid out, viewed in KLayout." loading="eager">
+        <figcaption>The 5T OTA that Gemini 4 Neon laid out, viewed in KLayout. (Click image to zoom.)</figcaption>
+      </figure>
+
+      <p>
+        Then I had a second thought: could you just build a layout viewer using a modern graphics stack with transparency instead of stipples and hatches?
+      </p>
+
+      <p>
+        Fifteen minutes later, I was looking at the OTA in my own viewer. Then I wanted more introspection features, like highlighting a node to trace its path layer by layer. Each feature request took just a few minutes to turn around. And yes, I found things I didn't like about the agent's layout, though overall it was pretty good.
+      </p>
+
+      <figure class="media">
+        <img src="assets/ota_viewer.png" alt="The 5T OTA using my vibe coded layout viewer." loading="lazy">
+        <figcaption>The 5T OTA using my vibe coded layout viewer. (Click image to zoom.)</figcaption>
+      </figure>
+
+      <p>
+        Once I started, I couldn't help myself and kept adding features for most of the day. By the evening I was navigating a full taped-out chip: <a href="https://tinytapeout.com" target="_blank" rel="noopener noreferrer">Tiny Tapeout</a> IHP 25a on the IHP SG13G2 process.
+      </p>
+
+      <div class="chip-stats" aria-label="Tiny Tapeout IHP 25a chip statistics">
+        <div class="stat">
+          <div class="stat-value">5.4 &times; 6.45 mm</div>
+          <div class="stat-label">Die size (IHP SG13G2)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">~15M</div>
+          <div class="stat-label">Shapes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">3M</div>
+          <div class="stat-label">Instances</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">13,000</div>
+          <div class="stat-label">Cells (42 MB OASIS / ~1.15 GB GDSII)</div>
+        </div>
+      </div>
+
+      <p>A few of the features I ended up with:</p>
+
+      <ul class="feature-list">
+        <li>Grouping tech file layers by physical layer categories, so I can turn off all 4 "Metal 5" LPPs with one click.</li>
+        <li>A net browser that lets me highlight individual nets in a cell, so I can see how badly the agent matched the differential pair.</li>
+        <li>A hierarchical cell and instance browser with "Solo" and "Mute" buttons, so I can see where one block sits inside a full chip.</li>
+        <li>Layer group highlighting: hovering over a layer group (or between two adjacent layers) dims everything else so the hovered layers stand out.</li>
+        <li>An external review overlay, stored outside the GDS, for things like review comments and rulers.</li>
+      </ul>
+
+      <div class="demo-grid">
+        <div class="demo-card">
+          <video controls autoplay loop muted playsinline preload="metadata">
+            <source src="assets/ota_diffpair_ui_demo.mp4?v=2" type="video/mp4">
+          </video>
+          <div class="demo-caption">
+            <strong>Net browser on the 5T OTA</strong>
+            <span>Hovering <code>inp</code> and <code>inn</code> dims everything else to inspect differential pair routing.</span>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <video controls autoplay loop muted playsinline preload="metadata">
+            <source src="assets/solo_mute_demo.mp4" type="video/mp4">
+          </video>
+          <div class="demo-caption">
+            <strong>DAW-style Solo and Mute</strong>
+            <span>Isolating blocks inside a full chip while keeping surrounding context frames dimmed.</span>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        It's also snappier than KLayout. Granted, it's just a viewer, and building a full editor is a whole other project. To be honest, though, I don't think I'll need an editor any time soon, at least not for my own projects. I'd much rather leave notes for an agent, the same way I used to with a human mask designer.
+      </p>
+
+      <p>
+        This little project did show me a nice Easter egg in the Tiny Tapeout chip. It was hard to notice when all the layers were on, but the layer-by-layer hover tool made it stand out:
+      </p>
+
+      <figure class="media narrow">
+        <img src="assets/ttihp25a_easter_egg.png" alt="Keep Calm and Make ASICs Easter egg in Tiny Tapeout IHP 25a" loading="lazy">
+        <figcaption>Top metal Easter egg inside Tiny Tapeout IHP 25a, revealed with layer-by-layer hover.</figcaption>
+      </figure>
+
+      <div class="tags" aria-label="Topics">
+        <span class="tag">#ASIC</span>
+        <span class="tag">#ICDesign</span>
+        <span class="tag">#EDA</span>
+        <span class="tag">#OpenSourceSilicon</span>
+        <span class="tag">#TinyTapeout</span>
+        <span class="tag">#AIAgents</span>
+      </div>
+    </article>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size image preview">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script>
+    (function () {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+
+      document.querySelectorAll('figure.media img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add('open');
+        });
+      });
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+
+      lightbox.addEventListener('click', closeLightbox);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
