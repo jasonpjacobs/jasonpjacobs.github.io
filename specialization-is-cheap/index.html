@@ -115,33 +115,19 @@
     }
 
     ul.feature-list {
-      list-style: none;
-      padding: 0;
-      margin: 1.5rem 0 2.25rem;
-      display: grid;
-      gap: 0.85rem;
+      list-style: disc;
+      padding-left: 1.4rem;
+      margin: 1rem 0 2.25rem;
     }
 
     ul.feature-list li {
-      position: relative;
-      padding: 0.95rem 1.15rem 0.95rem 2.25rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.96rem;
-      line-height: 1.6;
+      margin-bottom: 0.65rem;
+      padding-left: 0.2rem;
+      line-height: 1.65;
     }
 
-    ul.feature-list li::before {
-      content: "";
-      position: absolute;
-      left: 1rem;
-      top: 1.42rem;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(96, 165, 250, 0.65);
+    ul.feature-list li::marker {
+      color: var(--accent);
     }
 
     figure.media {
@@ -332,11 +318,11 @@
       <p>Here's my recent experience with that idea.</p>
 
       <p>
-        I was curious if Gemini could generate a custom IC layout using KLayout. (Turns out, yes, it can.) It built a 5-transistor OTA, the "Hello, World!" of analog IC design. I trusted the result, but wanted to verify it myself, so I had the agent open it in KLayout.
+        I was curious if Gemini could generate a custom IC layout using KLayout. (Turns out, yes, it can.) It built a 5-transistor OTA, the "Hello, World!" of agentic analog design. I trusted the result, but wanted to verify it myself, so I had the agent open it in KLayout.
       </p>
 
       <p>
-        It has been a while since I looked at custom layout, and I had never used KLayout before. Trying to mentally piece the circuit together through opaque stipples, hatch patterns, and a long flat list of layer-purpose pairs was rough.
+        It has been a while since I looked at custom layout, and I had never used KLayout before. Trying to mentally piece the circuit together through opaque stipples, hatch patterns, and a long flat list of layer-purpose pairs was more difficult than necessary.
       </p>
 
       <figure class="media">
