@@ -203,34 +203,6 @@
       font-weight: 600;
     }
 
-    .chip-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
-      margin: 1.75rem 0 2.25rem;
-    }
-
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-    }
-
-    .stat-value {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: #f8fafc;
-      white-space: nowrap;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 0.15rem;
-    }
-
     .tags {
       display: flex;
       flex-wrap: wrap;
@@ -344,27 +316,8 @@
       </figure>
 
       <p>
-        Once I started, I couldn't help myself and kept adding features for most of the day. By the evening I was navigating a full taped-out chip: <a href="https://tinytapeout.com" target="_blank" rel="noopener noreferrer">Tiny Tapeout</a> IHP 25a on the IHP SG13G2 process.
+        Once I started, I couldn't help myself and kept adding features for most of the day. By the evening I was navigating a full taped-out chip: <a href="https://tinytapeout.com/chips/ttihp25a/" target="_blank" rel="noopener noreferrer">Tiny Tapeout IHP 25a</a> on the IHP SG13G2 process (a 5.4 &times; 6.45 mm die with ~15 million shapes, 3 million instances, and 13,000 cells, 42 MB OASIS / ~1.15 GB GDSII equivalent).
       </p>
-
-      <div class="chip-stats" aria-label="Tiny Tapeout IHP 25a chip statistics">
-        <div class="stat">
-          <div class="stat-value">5.4 &times; 6.45 mm</div>
-          <div class="stat-label">Die size (IHP SG13G2)</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">~15M</div>
-          <div class="stat-label">Shapes</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">3M</div>
-          <div class="stat-label">Instances</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">13,000</div>
-          <div class="stat-label">Cells (42 MB OASIS / ~1.15 GB GDSII)</div>
-        </div>
-      </div>
 
       <p>A few of the features I ended up with:</p>
 
